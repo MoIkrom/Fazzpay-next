@@ -1,40 +1,38 @@
-import React, { useState } from 'react'
-import Sidebar from '../sidebar/Sidebar'
+import React, { useEffect, useRef } from 'react'
 import Drawers from "react-modern-drawer"
 import styles from "./Drawer.module.css"
 
-function Drawer({ pages }) {
+function Drawer({ open, onClose, children }) {
+    const closeButton = useRef(null);
 
-    const [isOpen, setIsOpen] = useState(false);
-    const toggleDrawer = () => {
-        setIsOpen((prevState) => !prevState);
-    };
+    useEffect(() => {
+        if (!open) return undefined;
+        // Hidden elements can't take focus, so wait until the panel has started to slide in
+        const timer = setTimeout(() => closeButton.current?.focus(), 100);
+        return () => clearTimeout(timer);
+    }, [open]);
+
+    useEffect(() => {
+        if (!open) return undefined;
+        const closeOnEscape = (event) => {
+            if (event.key === "Escape") onClose();
+        };
+        document.addEventListener("keydown", closeOnEscape);
+        return () => document.removeEventListener("keydown", closeOnEscape);
+    }, [open, onClose]);
 
     return (
-        <>
-            <button
-                className={`${styles.floating_apps} d-none d-sm-none d-md-block d-lg-none`}
-                onClick={toggleDrawer}
-            >
-                <span className="me-2">
-                    <i className="fa-solid fa-store text-white"></i>
-                </span>
-            </button>
-            <Drawers
-                open={isOpen}
-                onClose={toggleDrawer}
-                direction="left"
-                className=""
-                overlayColor={"blue"}
-                size={250}
-                enableOverlay={true}
-            >
-                <div className="h-100 w-100 ">
-                    <Sidebar page={pages} />
-
+        <Drawers open={open} onClose={onClose} direction="left" className="" size="min(290px, 84vw)" overlayColor="#0c1a31" overlayOpacity={0.5} zIndex={1000}>
+            <div className={styles.panel}>
+                <div className={styles.head}>
+                    <p className={styles.brand}>FazzPay</p>
+                    <button type="button" ref={closeButton} className={styles.close} onClick={onClose} aria-label="Close menu">
+                        <i className="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
                 </div>
-            </Drawers>
-        </>
+                <div className={styles.body}>{children}</div>
+            </div>
+        </Drawers>
     )
 }
 

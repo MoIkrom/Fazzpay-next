@@ -76,11 +76,14 @@ const logoutThunk = (token) => {
   };
 };
 
-const userThunk = (token, getId) => {
+// Clears the account data that was kept in the browser
+const forgetAccount = () => logoutFulfilled();
+
+const userThunk = (getId) => {
   return async (dispacth) => {
     try {
       dispacth(profilePending());
-      const result = await getUserId(token, getId);
+      const result = await getUserId(getId);
       dispacth(profileFulfilled(result.data));
       if (typeof router === "function") router();
     } catch (error) {
@@ -114,11 +117,11 @@ const trasactionSubmitFulfilled = (data) => ({
   payload: { data },
 });
 
-const transactionsSubmitThunk = (body, token, router, cbError) => {
+const transactionsSubmitThunk = (body, router, cbError) => {
   return async (dispacth) => {
     try {
       dispacth(transactionSubmitPending());
-      const result = await transactions(body, token);
+      const result = await transactions(body);
       dispacth(trasactionSubmitFulfilled(result.data));
       if (typeof router === "function") router();
     } catch (error) {
@@ -154,6 +157,7 @@ const transactionsDeleteThunk = () => {
 const loginActions = {
   loginThunk,
   logoutThunk,
+  forgetAccount,
   userThunk,
   transactionsThunk,
   transactionsSubmitThunk,

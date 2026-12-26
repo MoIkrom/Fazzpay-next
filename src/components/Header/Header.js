@@ -1,61 +1,37 @@
 import React from "react";
-import "bootstrap/dist/css/bootstrap.css";
-//import css
+import Link from "next/link";
+import { useSelector } from "react-redux";
+
+import Avatar from "../ui/Avatar";
+import { fullName } from "../../utils/format";
 import styles from "./Header.module.css";
 
-//import image
-import Image from "next/image";
+function Header({ onMenu }) {
+  const profile = useSelector((state) => state.auth.profile);
 
-import { useDispatch, useSelector } from 'react-redux';
-
-
-function Header() {
-   const profile = useSelector((state) => state.auth.profile);
-
-
-   return (
-      <>
-         <div className={`${styles["content-all"]} container-fluid`}>
-            <div className={`${styles["content-left"]} container`}>
-               <p className={styles["fazz"]}>FazzPay</p>
-               <div className={styles["content-head-right"]}>
-                  <div className={styles.content_profile}>
-                     <Image
-                        className={`${styles["icon_robert"]} rounded-3`}
-                        src={
-                           profile.image === "https://res.cloudinary.com/dd1uwz8eu/image/upload/v1666604839/null"
-                              ? `${process.env.CLOUDINARY_LINK}`
-                              : profile.image
-                        }
-                        width={80}
-                        height={80}
-                        alt="icon_robert"
-                     />
-                     <div className={styles["content-robert"]}>
-                        <p className={styles["text-hello"]}>Hello.</p>
-                        <p className={styles["name-robert"]}>
-                           {profile.firstname} {profile.lastname}
-                        </p>
-                        <p className={styles["phone-number"]}>
-                           {profile.number === null
-                              ? "Phone number empty"
-                              : profile.number}
-                        </p>
-                     </div>
-                  </div>
-                  <div className={styles["icon_bell"]}>
-                     {/* <Image
-                        className={styles["icon_bell"]}
-                        src={icon_bell}
-                        alt="icon_bell"
-                     /> */}
-                     <i className="fa-regular fa-bell"></i>
-                  </div>
-               </div>
-            </div>
-         </div>
-      </>
-   );
+  return (
+    <header className={styles.header}>
+      <div className={styles.inner}>
+        <button type="button" className={styles.menu} onClick={onMenu} aria-label="Open menu">
+          <i className="fa-solid fa-bars" aria-hidden="true" />
+        </button>
+        <Link href="/home" className={styles.brand}>
+          FazzPay
+        </Link>
+        <Link href="/profile" className={styles.profile}>
+          <Avatar image={profile.image} size={48} />
+          <span className={styles.identity}>
+            <span className={styles.hello}>Hello,</span>
+            <span className={styles.name}>{fullName(profile.firstname, profile.lastname) || "My account"}</span>
+            <span className={styles.phone}>{profile.number || "No phone number yet"}</span>
+          </span>
+        </Link>
+        <Link href="/history" className={styles.bell} aria-label="Transaction history" title="Transaction history">
+          <i className="fa-regular fa-bell" aria-hidden="true" />
+        </Link>
+      </div>
+    </header>
+  );
 }
 
 export default Header;

@@ -1,0 +1,23 @@
+.status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 200px;
+  padding: 24px 12px;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.status > i {
+  color: var(--color-accent);
+  font-size: 34px;
+  line-height: 1;
+}
+
+.text {
+  max-width: 340px;
+  font-size: 15px;
+  line-height: 1.6;
+}

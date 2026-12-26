@@ -1,110 +1,61 @@
 import React, { useState } from "react";
-
-import css from "../../../styles/ChangePhone.module.css";
-import Header from "../../../components/Header/Header";
-import Footer from "../../../components/Footer/Footer";
-import Sidebar from "../../../components/sidebar/Sidebar";
-import Drawers from "../../../components/drawer/Drawer";
-import Cookies from "js-cookie";
-import axios from "axios";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 import { useRouter } from "next/router";
+import Cookies from "js-cookie";
+import { toast } from "react-toastify";
+
+import AppLayout from "../../../components/layout/AppLayout";
+import Card from "../../../components/ui/Card";
+import Button from "../../../components/ui/Button";
+import Field, { Form } from "../../../components/ui/Field";
+import api from "../../../utils/axios";
+import { errorMessage } from "../../../utils/format";
+import css from "../../../styles/Changepassword.module.css";
+
+// Numbers are stored starting with 0: "812..." and "62812..." both become "0812..."
+const toLocalNumber = (digits) => `0${digits.replace(/^(62|0)/, "")}`;
 
 function ChangePhoneNumber() {
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const id = Cookies.get("id");
-  const token = Cookies.get("token");
   const router = useRouter();
-
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [invalid, setInvalid] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const valueNumber = (e) => {
-    if (e.target.value.length === 0) setPhoneNumber("");
-    if (/[0-9]{1,12}/g.test(e.target.value[e.target.value.length - 1])) setPhoneNumber(e.target.value);
+  const handleChange = (event) => {
+    setInvalid(false);
+    setPhoneNumber(event.target.value.replace(/\D/g, "").slice(0, 14));
   };
 
-  const clickHandler = () => {
-    if (!phoneNumber) return toast.error("Phone number can't empty");
-    if (phoneNumber.charAt(0) !== "0") {
-      setPhoneNumber(`0${phoneNumber}`);
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    if (!phoneNumber) {
+      setInvalid(true);
+      return toast.error("Phone number can't be empty");
     }
     setLoading(true);
-    axios
-      .patch(
-        `${process.env.NEXT_PUBLIC_BACKEND_URL}/user/profile/${id}`,
-        {
-          noTelp: phoneNumber,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      )
-      .then((res) => {
-        toast.success("Success Change Phone Number "),
-          setTimeout(() => {
-            return router.replace("/profile");
-          }, 2000),
-          setLoading(false);
+    api
+      .patch(`/user/profile/${Cookies.get("id")}`, { noTelp: toLocalNumber(phoneNumber) })
+      .then(() => {
+        toast.success("Success Change Phone Number");
+        router.replace("/profile");
       })
-      .catch((err) => toast.error(err.response.data.msg));
+      .catch((err) => {
+        setInvalid(true);
+        setLoading(false);
+        toast.error(errorMessage(err));
+      });
   };
 
   return (
-    <>
-      <Header />
-      <div className={`container-fluid ${css.background_container}`}>
-        <div className={`container d-flex gap-4 ${css.content_inti}`}>
-          <section className="col-12 col-sm-12 col-md-3 d-none d-sm-none d-lg-block ">
-            <Sidebar page="profile child" />
-          </section>
-          <div className={`col-lg-9 col-md-12 col-sm-12 ${css.content_right}`}>
-            <section className={`d-flex flex-column`}>
-              <div className={`${css.tittle}`}>Edit Phone Number</div>
-              <div className={`${css.desc}`}>Add at least one phone number for the transfer ID so you can start transfering your money to another user.</div>
-            </section>
-            <section className={`${css.bottomContainer}`}>
-              <div className={`${css.inputContainer}`}>
-                <div className={`${css.input}`}>
-                  <i class={`fa-sharp fa-solid fa-phone`}></i>
-                  {/* <span className={`${css.number62}`}>+62</span> */}
-                  <span className={`${css.inputNumber}`}>
-                    <input type="tel" placeholder="Enter your phone number" fields={6} maxLength={12} pattern="[0-9]{12}" onChange={valueNumber} required />
-                  </span>
-                </div>
-              </div>
-              <div className={`${css.btnContainer}`}>
-                <div className={`${css.btn}`} onClick={clickHandler}>
-                  {loading ? (
-                    <div className={`${css["lds-ring"]}`}>
-                      <div></div>
-                      <div></div>
-                      <div></div>
-                      <div></div>
-                      <div></div>
-                      <div></div>
-                      <div></div>
-                      <div></div>
-                      <div></div>
-                      <div></div>
-                      <div></div>
-                      <div></div>
-                    </div>
-                  ) : (
-                    "Edit Phone Number"
-                  )}
-                </div>
-              </div>
-            </section>
-          </div>
-        </div>
-      </div>
-      <Footer />
-      <Drawers pages="profile child" />
-      <ToastContainer position="top-center" autoClose={2000} hideProgressBar={false} closeOnClick={true} pauseOnHover={true} draggable={true} theme="light" />
-    </>
+    <AppLayout title="Edit Phone Number">
+      <Card title="Edit Phone Number" description="Add at least one phone number for the transfer ID so you can start transferring your money to another user." fill>
+        <Form className={css.form} onSubmit={handleSubmit}>
+          <Field label="Phone number" icon="fa-solid fa-phone" type="tel" name="phone" autoComplete="tel" placeholder="Enter your phone number" value={phoneNumber} onChange={handleChange} invalid={invalid} />
+          <Button type="submit" loading={loading}>
+            Edit Phone Number
+          </Button>
+        </Form>
+      </Card>
+    </AppLayout>
   );
 }
 

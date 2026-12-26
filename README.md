@@ -57,10 +57,12 @@ $ npm install
 
 ### 3. Configure .env file
 
-Configure .env file by create file named .env inside project folder and add this line to the file:
+The app needs the backend from the folder `Fazzpay-backend`, next to this one. Start it first (see its README).
+
+Configure .env file by create file named .env inside project folder and add this line to the file, with the address of the backend:
 
 ```
-NEXT_PUBLIC_BACKEND_URL = https://fazzpay-rose.vercel.app
+NEXT_PUBLIC_BACKEND_URL = http://localhost:4000
 ```
 
 ### 4. Run projects

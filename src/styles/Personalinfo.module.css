@@ -1,220 +1,83 @@
-.background_container {
-    background-color: #FAFCFF;
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.content_inti {
-    padding: 40px 0;
+.row {
+  padding: 15px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
 }
 
-.content_right {
-    background-color: white;
-    padding: 30px;
-    border-radius: 30px;
-    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05);
+.row label,
+.row span {
+  display: block;
+  color: var(--color-muted);
+  font-size: 14px;
 }
 
-.content_edit {
-    display: flex;
-    justify-content: space-between;
+.row p {
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+  font-size: 18px;
+  font-weight: 800;
 }
 
-.buttonedit {
-    display: flex;
-    justify-content: flex-end;
-    width: 100%;
+.row:focus-within {
+  border-color: var(--color-accent);
 }
 
-.buttonedit > button{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 45px;
-    width: 20%;
-    background-color: #6379F4;
-    border: none;
-    border-radius: 20px;
-    font-family: 'Nunito Sans';
-    font-style: normal;
-    font-weight: 700;
-    font-size: 15px;
-    line-height: 25px;
-    color: white;
-    text-align: center;
+.row input {
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px 14px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  outline: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-size: 17px;
+  font-weight: 700;
 }
 
-.buttonedit > button:hover {
-    color: white;
-    background-color: #7A7886;
+.row input:focus {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
 }
 
-.buttonsave {
-    height: 35px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    font-family: 'Nunito Sans';
-    font-style: normal;
-    font-weight: 700;
-    font-size: 18px;
-    line-height: 25px;
+.row .fixed {
+  color: var(--color-muted);
 }
 
-.buttonsave > i {
-    padding-right: 20px;
+.with_action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-.personal {
-    font-family: 'Nunito Sans';
-    font-style: normal;
-    font-weight: 700;
-    font-size: 18px;
-    line-height: 25px;
-    color: #3A3D42;
+.manage {
+  flex: none;
+  padding: 8px 4px;
+  color: var(--color-primary);
+  font-weight: 800;
 }
 
-.personal_desc {
-    font-family: 'Nunito Sans';
-    font-style: normal;
-    font-weight: 400;
-    font-size: 16px;
-    line-height: 28px;
-    color: #7A7886;
-    margin-top: 20px;
-    width: 100%;
+.manage:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-
-.box_input {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    background: #FFFFFF;
-    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05);
-    border-radius: 10px;
-    padding: 10px 20px 10px 20px;
-    margin-top: 20px;
-    margin-bottom: 10px;
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 12px;
 }
 
-.box_input>p {
-    font-family: 'Nunito Sans';
-    font-style: normal;
-    font-weight: 400;
-    font-size: 16px;
-    line-height: 22px;
-    color: #7A7886;
-}
-
-.box_input>input {
-    border: none;
-    font-family: 'Nunito Sans';
-    font-style: normal;
-    font-weight: 700;
-    font-size: 18px;
-    line-height: 30px;
-    color: #514F5B;
-    margin-top: 10px;
-    width: 100%;
-}
-
-.box_input>input:focus {
-    outline: none;
-}
-
-
-
-
-
-.box_input_number {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    background: #FFFFFF;
-    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05);
-    border-radius: 10px;
-    padding: 10px 20px 10px 20px;
-    margin-top: 20px;
-    margin-bottom: 10px;
-}
-
-.phone_number>p {
-    font-family: 'Nunito Sans';
-    font-style: normal;
-    font-weight: 400;
-    font-size: 16px;
-    line-height: 22px;
-    color: #7A7886
-}
-
-.phone_number>input {
-    font-family: 'Nunito Sans';
-    font-style: normal;
-    font-weight: 700;
-    font-size: 18px;
-    line-height: 30px;
-    color: #514F5B;
-    border: none;
-    margin-top: 10px;
-    width: 100%;
-}
-
-.phone_number>input:focus {
-    outline: none;
-}
-
-.manage>p {
-    font-family: 'Nunito Sans';
-    font-style: normal;
-    font-weight: 600;
-    font-size: 16px;
-    line-height: 22px;
-    color: #6379F4;
-    cursor: pointer;
-}
-
-
-.phone_number>input::-webkit-outer-spin-button,
-.phone_number>input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
-
-
-@media screen and (max-width: 768px) {
-    .content_right {
-        width: 100%;
-    }
-
-    .personal_desc {
-        width: 100%;
-    }
-    .buttonedit > button{
-        width: 60%;
-    }
-}
-
-@media screen and (max-width: 428px) {
-    .profile_link {
-        width: 100%;
-    }
-
-    .personal_desc {
-        width: 100%;
-    }
-
-    .content_edit {
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
-    }
-    .buttonedit {
-        margin-top: 20px;
-    }
-
-    .buttonedit > button{
-        width: 40%;
-    }
+@media (max-width: 575.98px) {
+  .actions > * {
+    flex: 1;
+  }
 }

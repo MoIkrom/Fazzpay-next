@@ -1,0 +1,138 @@
+.period {
+  margin-bottom: 16px !important;
+  color: var(--color-muted);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.totals {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.totals > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.totals i {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.incomeIcon {
+  color: var(--color-success);
+}
+
+.expenseIcon {
+  color: var(--color-danger);
+}
+
+.label {
+  margin-top: 8px;
+  color: var(--color-muted);
+  font-size: 15px;
+}
+
+.value {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  font-size: clamp(15px, 4.8vw, 19px);
+  font-weight: 800;
+}
+
+/* The lines and the bars share the space above the day names */
+.chart {
+  --axis: 44px;
+  --names: 32px;
+
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 230px;
+  margin-top: 32px;
+  padding-left: var(--axis);
+}
+
+.lines {
+  position: absolute;
+  inset: 0 0 var(--names);
+}
+
+.line {
+  position: absolute;
+  right: 0;
+  left: var(--axis);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.line span {
+  position: absolute;
+  right: 100%;
+  width: var(--axis);
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
+.day {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--color-muted);
+  font-size: 14px;
+  touch-action: manipulation;
+}
+
+.active {
+  background: rgba(84, 121, 189, 0.12);
+  color: var(--color-text);
+}
+
+.bars {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+}
+
+.income,
+.expense {
+  width: min(14px, 34%);
+  border-radius: 4px 4px 0 0;
+}
+
+.income {
+  background: var(--color-success);
+}
+
+.expense {
+  background: var(--color-danger);
+}
+
+.name {
+  height: var(--names);
+  line-height: var(--names);
+}
+
+@media (max-width: 575.98px) {
+  .chart {
+    --axis: 38px;
+
+    min-height: 200px;
+    margin-top: 24px;
+  }
+
+  .day {
+    font-size: 13px;
+  }
+}

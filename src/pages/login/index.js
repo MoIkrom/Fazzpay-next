@@ -1,165 +1,90 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-
-// import css
-import css from "../../styles/Login.module.css";
-
-// import components
-import Dashboard from "../../components/dashboard/Dashboard";
-
-// import redux
-import { useDispatch, useSelector } from "react-redux";
-import loginActions from "../../redux/actions/auth";
-
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
-
-import Cookies from "js-cookie";
 import { useRouter } from "next/router";
-import axios from "axios";
+import { useDispatch } from "react-redux";
+import Cookies from "js-cookie";
+import { toast } from "react-toastify";
+
+import AuthLayout, { AuthNote } from "../../components/layout/AuthLayout";
+import Button from "../../components/ui/Button";
+import Field, { Form } from "../../components/ui/Field";
 import authActions from "../../redux/actions/auth";
+import { login } from "../../utils/axios";
+import { errorMessage } from "../../utils/format";
+import css from "../../styles/Login.module.css";
 
 function Login() {
   const dispatch = useDispatch();
   const router = useRouter();
 
-  const errorMessage = useSelector((state) => state.auth.error);
-  // const error = useSelector((state) => state.auth.isError);
-
-  const [body, setBody] = useState({});
   const [email, setEmail] = useState("");
-  const [pass, setPass] = useState("");
-  const [type, setType] = useState("password");
-  const [icon, setIcon] = useState("fa-solid fa-eye-slash");
-  const [input, setInput] = useState(true);
-  const [inputpending, setInputpending] = useState(true);
-  const [input_, setInput_] = useState(true);
-  const [inputpending_, setInputpending_] = useState(true);
+  const [password, setPassword] = useState("");
+  const [invalid, setInvalid] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // handleToggle => Show Password
-  const handleToggle = () => {
-    if (type === "password") {
-      setIcon("fa-regular fa-eye");
-      setType("text");
-    } else {
-      setIcon("fa-solid fa-eye-slash");
-      setType("password");
+  // When a login expires, the data of that account is still in the browser
+  useEffect(() => {
+    if (!Cookies.get("token")) dispatch(authActions.forgetAccount());
+  }, [dispatch]);
+
+  // The link in the confirmation e-mail ends here
+  const { verified } = router.query;
+  useEffect(() => {
+    if (verified === "1") toast.success("Your e-mail is confirmed. You can log in now.", { toastId: "verified", autoClose: 6000 });
+    if (verified === "0") toast.error("This link has expired. Log in to get a new one.", { toastId: "verified", autoClose: 6000 });
+  }, [verified]);
+
+  const change = (setValue) => (event) => {
+    setInvalid(false);
+    setValue(event.target.value);
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    if (!email || !password) {
+      setInvalid(true);
+      return toast.error("Data cannot be empty");
     }
-  };
-
-  const valueEmail = (e) => {
-    setInputpending(false), setInput(true), setEmail(e.target.value);
-  };
-
-  const valuePassword = (e) => {
-    setInputpending_(false), setInput_(true), setPass(e.target.value);
-  };
-
-  const postLogin = () => {
-    if (!email || !pass) return setInput(false), setInputpending(false), setInput_(false), setInputpending_(false), toast.error("Data cannot be empty");
     setLoading(true);
-    axios
-      .post(`${process.env.NEXT_PUBLIC_BACKEND_URL}/auth/login`, { email: email, password: pass })
-      .then((response) => {
-        Cookies.set("id", response.data.data.id);
-        Cookies.set("token", response.data.data.token);
+    login({ email, password })
+      .then((res) => {
+        const { id, token, pin } = res.data.data;
+        Cookies.set("id", id);
+        Cookies.set("token", token);
+        dispatch(authActions.userThunk(id));
         toast.success("Success Login");
-        const pin = response.data.data.pin;
-        const getToken = Cookies.get("token");
-        const getId = Cookies.get("id");
-        dispatch(authActions.userThunk(getToken, getId));
-        setInput(true),
-          setLoading(false),
-          setInputpending(false),
-          setInput_(true),
-          setInputpending_(false),
-          setTimeout(() => {
-            if (pin === null) {
-              return router.replace("/pin");
-            } else {
-              return router.replace("/home");
-            }
-          }, 1000);
+        // New accounts have to create a PIN first
+        router.replace(pin === null ? "/pin" : "/home");
       })
-      .catch((err) => (setInput(false), setInputpending(false), setInput_(false), setLoading(false), setInputpending_(false), toast.error(err.response.data.msg)));
+      .catch((err) => {
+        setInvalid(true);
+        setLoading(false);
+        toast.error(errorMessage(err));
+      });
   };
 
   return (
-    <>
-      <p className={css.title_phone}>FazzPay</p>
-      <div className={css.main_content}>
-        {/* Content Left */}
-        <Dashboard />
-
-        {/* Content Right */}
-        <div className={css.content_right}>
-          <div className={css.content_form}>
-            <h2 className={css.title_bar_1}>Start Accessing Banking Needs With All Devices and All Platforms With 30.000+ Users</h2>
-            <p className={css.title_bar_2}>Transfering money is eassier than ever, you can access FazzPay wherever you are. Desktop, laptop, mobile phone? we cover all of that for you!</p>
-            <div className={css.phone_view}>
-              <h2 className={css.title_bar_1_phone}>Login</h2>
-              <p className={css.title_bar_2_phone}>Login to your existing account to access all the features in FazzPay.</p>
-            </div>
-            <div className={css.email}>
-              <i className={`fa-regular fa-envelope ${inputpending ? "text-secondary" : input ? "text-primary" : "text-danger"}`}></i>
-              <input type="email" name="email" id="" value={email} onChange={valueEmail} placeholder="Enter your e-mail" />
-            </div>
-            <div className={css.password}>
-              <i className={`fa-solid fa-lock ${inputpending_ ? "text-secondary" : input_ ? "text-primary" : "text-danger"}`}></i>
-              <input type={type} name="password" id="" value={pass} onChange={valuePassword} placeholder="Enter your password" />
-              <i className={icon} onClick={handleToggle}></i>
-            </div>
-            <div className={css.forgot}>
-              <Link href="/resetpassword">
-                <p>Forgot Password?</p>
-              </Link>
-            </div>
-            {(email && pass) === "" ? (
-              <button disabled className={` btn ${css["login-btn-off"]}`}>
-                <p className={` ${css["login-text-disabled"]}`}>Login</p>
-              </button>
-            ) : (
-              <button type="submit" className={` btn  ${css["login-btn"]}`} onClick={postLogin}>
-                {loading ? (
-                  <div className={`${css["lds-ring"]}`}>
-                    <div></div>
-                    <div></div>
-                    <div></div>
-                    <div></div>
-                    <div></div>
-                    <div></div>
-                    <div></div>
-                    <div></div>
-                    <div></div>
-                    <div></div>
-                    <div></div>
-                    <div></div>
-                  </div>
-                ) : (
-                  <p className={` ${css["login-text"]}`}> Login</p>
-                )}
-              </button>
-            )}
-            {/* 
-            <button className={css.login} onClick={postLogin}>
-              Login
-            </button> */}
-            <div className={css.signup}>
-              <p>
-                Don`t have an account? Let`s
-                <Link href="/register" className={css.textsignup}>
-                  {" "}
-                  Sign Up
-                </Link>
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <ToastContainer position="top-center" autoClose={2000} hideProgressBar={false} closeOnClick={true} pauseOnHover={true} draggable={true} theme="light" />
-    </>
+    <AuthLayout
+      pageTitle="Login"
+      title="Start Accessing Banking Needs With All Devices and All Platforms With 30.000+ Users"
+      text="Transferring money is easier than ever, you can access FazzPay wherever you are. Desktop, laptop, mobile phone? We cover all of that for you!"
+      shortTitle="Login"
+      shortText="Login to your existing account to access all the features in FazzPay."
+    >
+      <Form onSubmit={handleSubmit}>
+        <Field label="E-mail" icon="fa-regular fa-envelope" type="email" name="email" autoComplete="email" placeholder="Enter your e-mail" value={email} onChange={change(setEmail)} invalid={invalid} />
+        <Field label="Password" icon="fa-solid fa-lock" type="password" name="password" autoComplete="current-password" placeholder="Enter your password" value={password} onChange={change(setPassword)} invalid={invalid} />
+        <Link href="/resetpassword" className={css.forgot}>
+          Forgot Password?
+        </Link>
+        <Button type="submit" loading={loading}>
+          Login
+        </Button>
+      </Form>
+      <AuthNote>
+        Don’t have an account? Let’s <Link href="/register">Sign Up</Link>
+      </AuthNote>
+    </AuthLayout>
   );
 }
 

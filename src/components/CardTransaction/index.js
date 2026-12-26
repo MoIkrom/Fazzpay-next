@@ -1,31 +1,26 @@
-import React, { useState } from "react";
-import Image from "next/image";
+import React from "react";
+
+import Avatar from "../ui/Avatar";
+import { rupiah } from "../../utils/format";
 import styles from "./CardTransaction.module.css";
-function Index(props) {
+
+const LABELS = { topup: "Top up", accept: "Received", send: "Sent" };
+
+function CardTransaction({ image, name, type, amount }) {
+  const incoming = type === "topup" || type === "accept";
 
   return (
-    <>
-      <section className={`${styles.card}`}>
-        <div className="d-flex align-items-center">
-          <Image width={56} height={56} src={props.image} alt={"user_image"} className="rounded-3" />
-          <span className="d-flex justify-content-between flex-column">
-            <h4 className={styles.name}>{props.fullName}</h4>
-            <p className={styles.status}>{props.type}</p>
-          </span>
-        </div>
-        {/* kondisi color */}
-        {props.type === "topup" || props.type === "accept" ? (
-          <span className={`${styles.transfer} text-success`}>
-            {`+ ${props.balance}`}
-          </span>
-        ) : (
-          <span className={`${styles.transfer} text-danger`}>
-            {`- ${props.balance}`}
-          </span>
-        )}
-      </section>
-    </>
+    <li className={styles.card}>
+      <Avatar image={image} />
+      <div className={styles.detail}>
+        <p className={styles.name}>{name}</p>
+        <p className={styles.type}>{LABELS[type] || type}</p>
+      </div>
+      <p className={incoming ? styles.incoming : styles.outgoing}>
+        {incoming ? "+" : "-"} {rupiah(amount)}
+      </p>
+    </li>
   );
 }
 
-export default Index;
+export default CardTransaction;

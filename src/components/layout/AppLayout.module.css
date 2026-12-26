@@ -1,0 +1,69 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 252px minmax(0, 1fr);
+  gap: 24px;
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 32px 24px 48px;
+}
+
+.sidebar {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  height: min(calc(100vh - 48px), 620px);
+  min-height: 340px;
+  border: 1px solid rgba(220, 228, 240, 0.7);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+@media (max-width: 991.98px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 20px 40px;
+  }
+
+  .sidebar {
+    display: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .body {
+    padding: 16px 14px 32px;
+  }
+
+  .content {
+    gap: 16px;
+  }
+}
+
+/* "Download" on the transfer receipt prints the page: keep only the receipt */
+@media print {
+  .page > :not(.body),
+  .sidebar {
+    display: none !important;
+  }
+
+  .body {
+    display: block;
+    padding: 0;
+  }
+}

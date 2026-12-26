@@ -1,5 +1,6 @@
 import { ActionType } from "redux-promise-middleware";
 import { ACTION_STRING } from "../actions/actionStrings";
+import { errorMessage } from "../../utils/format";
 
 const initialState = {
   isError: false,
@@ -7,7 +8,7 @@ const initialState = {
   isFulfilled: false,
   error: null,
   profile: {
-    image: "https://res.cloudinary.com/dd1uwz8eu/image/upload/v1666604839/null",
+    image: null,
     number: null,
     firstname: null,
     lastname: null,
@@ -42,7 +43,7 @@ const authReducer = (prevState = initialState, { type, payload }) => {
         isLoading: false,
         isError: true,
         isFulfilled: false,
-        error: payload.error.response.data.msg,
+        error: errorMessage(payload.error),
       };
     case authLogin.concat("_", Fulfilled):
       return {
@@ -60,13 +61,8 @@ const authReducer = (prevState = initialState, { type, payload }) => {
         isLoading: true,
         isError: false,
       };
+    // The token is already gone from the browser, so clear the account data even if the request failed
     case authLogout.concat("_", Rejected):
-      return {
-        ...prevState,
-        isLoading: true,
-        isError: false,
-        error: payload.error.response.data.msg,
-      };
     case authLogout.concat("_", Fulfilled):
       return initialState;
 
@@ -85,7 +81,7 @@ const authReducer = (prevState = initialState, { type, payload }) => {
         isLoading: false,
         isError: true,
         isFulfilled: false,
-        error: payload.error.response,
+        error: errorMessage(payload.error),
       };
     case profile.concat("_", Fulfilled):
       return {
@@ -95,7 +91,7 @@ const authReducer = (prevState = initialState, { type, payload }) => {
         isLoading: false,
         error: null,
         profile: {
-          image: `${process.env.CLOUD}${payload.data.data.image}`,
+          image: payload.data.data.image,
           number: payload.data.data.noTelp,
           firstname: payload.data.data.firstName,
           lastname: payload.data.data.lastName,
@@ -130,7 +126,8 @@ const authReducer = (prevState = initialState, { type, payload }) => {
         isLoading: false,
         isError: true,
         isFulfilled: false,
-        error: payload.error.response.data.msg,
+        // The reason, if the server gave one. Without an answer nobody knows yet whether the money was sent.
+        error: payload.error.response?.status < 500 ? errorMessage(payload.error) : null,
       };
     case submitTf.concat("_", Fulfilled):
       return {

@@ -1,36 +1,29 @@
-import Image from "next/image";
-import { useRouter } from "next/router";
+import Link from "next/link";
 import React from "react";
 
-import image_profile from "../../assets/profile_transfer/profile_image.png";
+import Avatar from "../ui/Avatar";
+import { fullName } from "../../utils/format";
 import css from "./ProfileTransfer.module.css";
 
-function ProfileTransfer({ images, name, noTelp, idUser }) {
-   const router = useRouter();
-   return (
+// A person you can send money to. With `href` the whole card is a link.
+function ProfileTransfer({ user, href }) {
+   const content = (
       <>
-         <div
-            className={css.profile_content}
-            // Kasih id buat masuk ke transfer detailnya (onclick)
-            onClick={() => {
-               router.push(`/transfer/${idUser}`);
-            }}
-         >
-            <div className="">
-               <Image
-                  className="rounded-3"
-                  src={images}
-                  alt="image"
-                  width={70}
-                  height={70}
-               />
-            </div>
-            <div className={css.profile_data}>
-               <p className={css.profile_name}>{name}</p>
-               <p className={css.profile_number}>{noTelp}</p>
-            </div>
-         </div>
+         <Avatar image={user.image} size={60} />
+         <span className={css.profile_data}>
+            <span className={css.profile_name}>{fullName(user.firstName, user.lastName)}</span>
+            <span className={css.profile_number}>{user.noTelp || "Phone number empty"}</span>
+         </span>
       </>
+   );
+
+   if (!href) return <div className={css.profile_content}>{content}</div>;
+
+   return (
+      <Link href={href} className={`${css.profile_content} ${css.clickable}`}>
+         {content}
+         <i className="fa-solid fa-chevron-right" aria-hidden="true" />
+      </Link>
    );
 }
 

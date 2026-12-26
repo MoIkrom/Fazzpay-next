@@ -1,5 +1,6 @@
 import { ActionType } from "redux-promise-middleware";
 import { ACTION_STRING } from "../actions/actionStrings";
+import { errorMessage } from "../../utils/format";
 
 const initialState = {
     error: null,
@@ -28,7 +29,7 @@ const registerReducer = (prevState = initialState, { type, payload }) => {
                 isError: true,
                 isFulfilled: false,
                 isfield: true,
-                error: payload.error.response.data.msg,
+                error: errorMessage(payload.error),
             };
         case register.concat("_", Fulfilled):
             return {

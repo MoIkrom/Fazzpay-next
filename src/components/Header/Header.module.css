@@ -1,127 +1,138 @@
-.content-all {
-  border-bottom-left-radius: 25px;
-  border-bottom-right-radius: 25px;
-  background: #ffffff;
-  box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.05);
+.header {
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
-.content-left {
+.inner {
   display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  padding-top: 30px;
-  padding-bottom: 30px;
-  background: none;
-  /* border: 1px solid black; */
-}
-
-.icon_robert {
-  width: 50px;
-  height: 50px;
-}
-
-.fazz {
-  font-family: 'Nunito Sans';
-  font-weight: 700;
-  font-size: 28px;
-  line-height: 40px;
-  padding-left: 12px;
-  color: #6379f4;
-}
-
-.content-head-right {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
   align-items: center;
-  /* gap: 1.3rem; */
+  gap: 16px;
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 18px 24px;
 }
 
-.content_profile {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-}
-
-.content-robert {
-  display: flex;
-  flex-direction: column;
-  padding-left: 20px;
-  align-items: flex-start;
-  padding-right: 30px;
-}
-
-.text-hello {
+.menu {
   display: none;
 }
 
-.name-robert {
-  font-family: 'Nunito Sans';
-  font-weight: 700;
-  font-size: 18px;
-  line-height: 31px;
-  padding-right: 20px;
+.brand {
+  margin-right: auto;
+  color: var(--color-primary);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -1px;
 }
 
-.phone-number {
-  font-family: 'Nunito Sans';
-  font-weight: 400;
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.hello {
+  display: none;
+}
+
+.name {
+  overflow: hidden;
+  max-width: 280px;
+  color: var(--color-text);
+  font-size: 17px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phone {
+  color: var(--color-muted);
   font-size: 14px;
-  line-height: 24px;
-  color: #3a3d42;
 }
 
-.icon_bell {
-  font-size: 25px;
-  cursor: pointer;
-}
-.icon_bell:hover {
-  color: #6379f4;
+.bell,
+.menu {
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 22px;
+  transition: background-color 160ms ease;
 }
 
-@media only screen and (max-width: 428px) {
-  .fazz {
+.bell {
+  display: flex;
+}
+
+.bell:hover {
+  background: var(--color-soft);
+}
+
+@media (max-width: 991.98px) {
+  .header {
+    background: var(--gradient-primary);
+  }
+
+  .inner {
+    padding: 14px 20px;
+  }
+
+  .menu {
+    display: flex;
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .menu,
+  .bell,
+  .brand,
+  .name {
+    color: #fff;
+  }
+
+  .phone,
+  .hello {
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .menu:hover,
+  .bell:hover {
+    background: rgba(255, 255, 255, 0.22);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .inner {
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .brand,
+  .phone {
     display: none;
   }
 
-  .icon_robert {
-    width: 60px;
-    height: 60px;
+  .profile {
+    flex: 1;
+    gap: 12px;
   }
 
-  .content-head-right {
-    width: 100%;
-  }
-
-  .text-hello {
+  .hello {
     display: block;
-    font-family: 'Nunito Sans';
-    font-style: normal;
-    font-weight: 600;
-    font-size: 18px;
-    line-height: 30px;
-    color: white;
-  }
-
-  .phone-number {
-    display: none;
-  }
-  .content-left {
-    padding: 20px 0px;
-    background: none;
-  }
-  .content-all {
-    background-color: #6379f4;
-    padding-top: 10px;
-    padding-bottom: 10px;
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-
-  .name-robert {
-    color: white;
-  }
-  .icon_bell:hover {
-    color: white;
+    font-size: 14px;
   }
 }
