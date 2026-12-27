@@ -1,16 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import Cookies from "js-cookie";
 import api from "./axios";
 import { errorMessage } from "./format";
+import useOnReturn from "./useOnReturn";
 
 // GETs `path` and tracks its state. Pass null while a value the path needs is not ready yet.
-function useApi(path) {
+// Loads again when the user comes back to this page, and when `version` changes.
+function useApi(path, version) {
   const [state, setState] = useState({ data: null, error: "", loading: true });
   const [attempt, setAttempt] = useState(0);
   // The path the current data belongs to. Loading the same path again keeps that data on the screen meanwhile.
   const shownPath = useRef(null);
 
   useEffect(() => {
-    if (!path) return undefined;
+    // Logging out clears the account while this page is still open: don't load anything any more
+    if (!path || !Cookies.get("token")) return undefined;
     // Ignore the answer if the path changed or the page closed before it arrived
     let active = true;
     const isReload = shownPath.current === path;
@@ -32,11 +36,12 @@ function useApi(path) {
     return () => {
       active = false;
     };
-  }, [path, attempt]);
+  }, [path, attempt, version]);
 
-  const reload = useCallback(() => setAttempt((count) => count + 1), []);
+  const retry = useCallback(() => setAttempt((count) => count + 1), []);
+  useOnReturn(retry);
 
-  return { ...state, retry: reload, reload };
+  return { ...state, retry };
 }
 
 export default useApi;

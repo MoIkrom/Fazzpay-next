@@ -1,5 +1,6 @@
 import React from "react";
 import { useRouter } from "next/router";
+import { useSelector } from "react-redux";
 
 import AppLayout from "../../components/layout/AppLayout";
 import Card from "../../components/ui/Card";
@@ -17,13 +18,15 @@ const FILTERS = [
 
 function History() {
   const router = useRouter();
+  const balance = useSelector((state) => state.auth.profile.balance);
 
   // The page number and filter live in the URL, so a refresh keeps them
   const page = Math.max(1, parseInt(router.query.page) || 1);
   const filter = FILTERS.some(({ value }) => value === router.query.filter) ? router.query.filter : "";
 
   const filterQuery = filter ? `&filter=${filter}` : "";
-  const history = useApi(router.isReady ? `/transaction/history?page=${page}&limit=5&sort${filterQuery}` : null);
+  // A new balance means that there is a new transaction to show
+  const history = useApi(router.isReady ? `/transaction/history?page=${page}&limit=5&sort${filterQuery}` : null, balance);
   const totalPage = history.data?.pagination?.totalPage || 1;
 
   const show = (nextPage, nextFilter) => {

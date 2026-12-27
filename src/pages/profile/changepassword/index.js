@@ -31,6 +31,7 @@ function Changepassword() {
     event.preventDefault();
     const empty = Object.keys(body).filter((name) => !body[name]);
     if (empty.length > 0) return fail("Data cannot be empty", empty);
+    if (body.newPassword.length < 8) return fail("Your new password needs at least 8 characters", ["newPassword", "confirmPassword"]);
     if (body.newPassword !== body.confirmPassword) return fail("The new passwords are not the same", ["newPassword", "confirmPassword"]);
     setLoading(true);
     api
@@ -41,7 +42,8 @@ function Changepassword() {
       })
       .catch((err) => {
         setLoading(false);
-        fail(errorMessage(err), Object.keys(body));
+        const message = errorMessage(err);
+        fail(message, /current password/.test(message) ? ["oldPassword"] : []);
       });
   };
 

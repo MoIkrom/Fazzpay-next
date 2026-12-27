@@ -37,9 +37,11 @@ function Changenewpin() {
         router.replace("/profile");
       })
       .catch((err) => {
+        toast.error(errorMessage(err));
+        // The current PIN was entered too long ago: ask for it again
+        if (err.response?.status === 403) return router.replace("/profile/changepin");
         setInvalid(true);
         setLoading(false);
-        toast.error(errorMessage(err));
       });
   };
 

@@ -1,0 +1,62 @@
+.editor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 280px;
+  margin-bottom: 10px;
+}
+
+.square {
+  width: 100%;
+  /* Rounded like the photo itself: 12 of 96 pixels */
+  border-radius: 12.5%;
+  background: var(--color-soft);
+  cursor: grab;
+  touch-action: none;
+}
+
+.square:active {
+  cursor: grabbing;
+}
+
+.square:focus-visible {
+  outline: 3px solid rgba(84, 121, 189, 0.55);
+  outline-offset: 2px;
+}
+
+.hint {
+  color: var(--color-muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  color: var(--color-primary);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.zoom input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.actions button {
+  flex: 1 1 auto;
+  padding: 10px 16px;
+}

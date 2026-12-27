@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Cookies from "js-cookie";
 import { toast } from "react-toastify";
@@ -7,11 +7,12 @@ import { useDispatch, useSelector } from "react-redux";
 import AppLayout from "../../components/layout/AppLayout";
 import Card from "../../components/ui/Card";
 import Avatar from "../../components/ui/Avatar";
-import Button from "../../components/ui/Button";
+import PhotoEditor from "../../components/PhotoEditor";
 import LogoutModal from "../../components/modals/LogoutModal";
 import authActions from "../../redux/actions/auth";
 import api from "../../utils/axios";
 import { errorMessage, fullName } from "../../utils/format";
+import { readPhoto } from "../../utils/readPhoto";
 import css from "../../styles/Profile.module.css";
 
 const LINKS = [
@@ -29,21 +30,21 @@ function Profile() {
   const [saving, setSaving] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
 
-  useEffect(() => {
-    dispatch(authActions.userThunk(Cookies.get("id")));
-  }, [dispatch]);
-
-  const choosePhoto = (event) => {
-    const file = event.target.files[0];
-    if (file) setPhoto({ file, url: URL.createObjectURL(file) });
+  const choosePhoto = async (event) => {
+    const input = event.target;
+    try {
+      if (input.files[0]) setPhoto(await readPhoto(input.files[0]));
+    } catch {
+      toast.error("We can't read this photo. Please use a JPG, PNG or WebP picture.");
+    }
     // Lets the same file be chosen again after a cancel
-    event.target.value = "";
+    input.value = "";
   };
 
-  const savePhoto = async () => {
+  const savePhoto = async (image) => {
     const id = Cookies.get("id");
     const formData = new FormData();
-    formData.append("image", photo.file);
+    formData.append("image", image);
     setSaving(true);
     try {
       const res = await api.patch(`/user/image/${id}`, formData);
@@ -59,22 +60,17 @@ function Profile() {
   return (
     <AppLayout title="Profile">
       <Card fill className={css.card}>
-        <Avatar image={photo ? photo.url : profile.image} size={96} />
         {photo ? (
-          <div className={css.photo_actions}>
-            <Button loading={saving} onClick={savePhoto}>
-              Save Profile
-            </Button>
-            <Button variant="soft" disabled={saving} onClick={() => setPhoto(null)}>
-              Cancel
-            </Button>
-          </div>
+          <PhotoEditor photo={photo} saving={saving} onSave={savePhoto} onCancel={() => setPhoto(null)} />
         ) : (
-          <label className={css.edit}>
-            <input type="file" accept="image/jpeg,image/png,image/webp" className="visually-hidden" onChange={choosePhoto} />
-            <i className="fa-solid fa-pencil" aria-hidden="true" />
-            Edit<span className="visually-hidden"> profile photo</span>
-          </label>
+          <>
+            <Avatar image={profile.image} size={96} />
+            <label className={css.edit}>
+              <input type="file" accept="image/jpeg,image/png,image/webp" className="visually-hidden" onChange={choosePhoto} />
+              <i className="fa-solid fa-pencil" aria-hidden="true" />
+              Edit<span className="visually-hidden"> profile photo</span>
+            </label>
+          </>
         )}
 
         <h1 className={css.name}>{fullName(profile.firstname, profile.lastname) || "My account"}</h1>

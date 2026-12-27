@@ -14,23 +14,25 @@ function Register() {
   const router = useRouter();
 
   const [body, setBody] = useState({ firstName: "", lastName: "", email: "", password: "" });
-  // "empty" marks the blank fields, "rejected" marks the e-mail (the usual reason the server says no)
-  const [problem, setProblem] = useState("");
+  // Names of the fields that need another look
+  const [invalid, setInvalid] = useState([]);
   const [loading, setLoading] = useState(false);
 
   const handleChange = (event) => {
-    setProblem("");
+    setInvalid([]);
     setBody({ ...body, [event.target.name]: event.target.value });
   };
 
-  const isInvalid = (name) => (problem === "empty" && !body[name]) || (problem === "rejected" && name === "email");
+  const fail = (message, fields) => {
+    setInvalid(fields);
+    toast.error(message);
+  };
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (Object.values(body).some((value) => !value)) {
-      setProblem("empty");
-      return toast.error("Data cannot be empty");
-    }
+    const empty = Object.keys(body).filter((name) => !body[name]);
+    if (empty.length > 0) return fail("Data cannot be empty", empty);
+    if (body.password.length < 8) return fail("Your password needs at least 8 characters", ["password"]);
     setLoading(true);
     register(body)
       .then((res) => {
@@ -39,9 +41,9 @@ function Register() {
         router.push("/login");
       })
       .catch((err) => {
-        setProblem("rejected");
         setLoading(false);
-        toast.error(errorMessage(err));
+        const message = errorMessage(err);
+        fail(message, /e-mail/.test(message) ? ["email"] : []);
       });
   };
 
@@ -55,11 +57,11 @@ function Register() {
     >
       <Form onSubmit={handleSubmit}>
         <div className={css.names}>
-          <Field label="First name" icon="fa-regular fa-user" name="firstName" autoComplete="given-name" placeholder="Your firstname" value={body.firstName} onChange={handleChange} invalid={isInvalid("firstName")} />
-          <Field label="Last name" icon="fa-regular fa-user" name="lastName" autoComplete="family-name" placeholder="Your lastname" value={body.lastName} onChange={handleChange} invalid={isInvalid("lastName")} />
+          <Field label="First name" icon="fa-regular fa-user" name="firstName" autoComplete="given-name" placeholder="Your firstname" value={body.firstName} onChange={handleChange} invalid={invalid.includes("firstName")} />
+          <Field label="Last name" icon="fa-regular fa-user" name="lastName" autoComplete="family-name" placeholder="Your lastname" value={body.lastName} onChange={handleChange} invalid={invalid.includes("lastName")} />
         </div>
-        <Field label="E-mail" icon="fa-regular fa-envelope" type="email" name="email" autoComplete="email" placeholder="Enter your e-mail" value={body.email} onChange={handleChange} invalid={isInvalid("email")} />
-        <Field label="Password" icon="fa-solid fa-lock" type="password" name="password" autoComplete="new-password" placeholder="Enter your password" value={body.password} onChange={handleChange} invalid={isInvalid("password")} />
+        <Field label="E-mail" icon="fa-regular fa-envelope" type="email" name="email" autoComplete="email" placeholder="Enter your e-mail" value={body.email} onChange={handleChange} invalid={invalid.includes("email")} />
+        <Field label="Password" icon="fa-solid fa-lock" type="password" name="password" autoComplete="new-password" placeholder="Enter your password" value={body.password} onChange={handleChange} invalid={invalid.includes("password")} />
         <Button type="submit" loading={loading}>
           Sign Up
         </Button>

@@ -17,9 +17,15 @@ const initialState = {
     amount: 0,
   },
   transactions: {
+    id: null,
     receiverId: null,
     amount: 0,
     notes: null,
+    // How sending it went: "sent", "refused", or "unanswered" as long as nobody knows whether the money was sent
+    result: null,
+    // Filled in by the server once the money is sent
+    balanceLeft: null,
+    date: null,
   },
 };
 
@@ -66,14 +72,13 @@ const authReducer = (prevState = initialState, { type, payload }) => {
     case authLogout.concat("_", Fulfilled):
       return initialState;
 
-    // profile
+    // profile: loads on every page, so it leaves `error` alone, where the reason of a failed transfer is kept
     case profile.concat("_", Pending):
       return {
         ...prevState,
         isLoading: true,
         isError: false,
         isFulfilled: false,
-        error: null,
       };
     case profile.concat("_", Rejected):
       return {
@@ -81,7 +86,6 @@ const authReducer = (prevState = initialState, { type, payload }) => {
         isLoading: false,
         isError: true,
         isFulfilled: false,
-        error: errorMessage(payload.error),
       };
     case profile.concat("_", Fulfilled):
       return {
@@ -89,7 +93,6 @@ const authReducer = (prevState = initialState, { type, payload }) => {
         isError: false,
         isFulfilled: true,
         isLoading: false,
-        error: null,
         profile: {
           image: payload.data.data.image,
           number: payload.data.data.noTelp,
@@ -106,6 +109,7 @@ const authReducer = (prevState = initialState, { type, payload }) => {
       return {
         ...prevState,
         transactions: {
+          id: payload.body.id,
           receiverId: payload.body.receiverId,
           amount: payload.body.amount,
           notes: payload.body.notes,
@@ -119,16 +123,20 @@ const authReducer = (prevState = initialState, { type, payload }) => {
         isError: false,
         isFulfilled: false,
         error: null,
+        transactions: { ...prevState.transactions, result: "unanswered" },
       };
-    case submitTf.concat("_", Rejected):
+    case submitTf.concat("_", Rejected): {
+      // An error in the server or on the way to it says nothing about the money
+      const refused = payload.error.response?.status < 500;
       return {
         ...prevState,
         isLoading: false,
         isError: true,
         isFulfilled: false,
-        // The reason, if the server gave one. Without an answer nobody knows yet whether the money was sent.
-        error: payload.error.response?.status < 500 ? errorMessage(payload.error) : null,
+        error: refused ? errorMessage(payload.error) : null,
+        transactions: { ...prevState.transactions, result: refused ? "refused" : "unanswered" },
       };
+    }
     case submitTf.concat("_", Fulfilled):
       return {
         ...prevState,
@@ -136,17 +144,18 @@ const authReducer = (prevState = initialState, { type, payload }) => {
         isFulfilled: true,
         isLoading: false,
         error: null,
-        //   transactions: { receiverId: null, amount: 0, notes: null },
+        transactions: {
+          ...prevState.transactions,
+          result: "sent",
+          balanceLeft: payload.data.data.balance,
+          date: payload.data.data.createdAt,
+        },
       };
 
     case deleteTf.concat("_", Fulfilled):
       return {
         ...prevState,
-        transactions: {
-          receiverId: null,
-          amount: 0,
-          notes: null,
-        },
+        transactions: initialState.transactions,
       };
 
     default:

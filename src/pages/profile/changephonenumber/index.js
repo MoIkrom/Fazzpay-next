@@ -11,8 +11,8 @@ import api from "../../../utils/axios";
 import { errorMessage } from "../../../utils/format";
 import css from "../../../styles/Changepassword.module.css";
 
-// Numbers are stored starting with 0: "812..." and "62812..." both become "0812..."
-const toLocalNumber = (digits) => `0${digits.replace(/^(62|0)/, "")}`;
+// Numbers are stored starting with 0: "812...", "62812...", "620812..." and "0062812..." all become "0812..."
+const toLocalNumber = (digits) => `0${digits.replace(/^(?:(?:00)?62)?0*/, "")}`;
 
 function ChangePhoneNumber() {
   const router = useRouter();
@@ -22,7 +22,7 @@ function ChangePhoneNumber() {
 
   const handleChange = (event) => {
     setInvalid(false);
-    setPhoneNumber(event.target.value.replace(/\D/g, "").slice(0, 14));
+    setPhoneNumber(event.target.value.replace(/\D/g, "").slice(0, 16));
   };
 
   const handleSubmit = (event) => {

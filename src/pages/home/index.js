@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Cookies from "js-cookie";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 
 import AppLayout from "../../components/layout/AppLayout";
 import Card from "../../components/ui/Card";
@@ -9,35 +9,19 @@ import Button, { buttonClass } from "../../components/ui/Button";
 import TransactionList from "../../components/CardTransaction/TransactionList";
 import TopUpModal from "../../components/modals/TopUpModal";
 import WeekChart from "../../components/WeekChart";
-import authActions from "../../redux/actions/auth";
 import useApi from "../../utils/useApi";
 import { rupiah } from "../../utils/format";
 import styles from "../../styles/Rumah.module.css";
 
 function Home() {
-  const dispatch = useDispatch();
   const profile = useSelector((state) => state.auth.profile);
   const [topUpOpen, setTopUpOpen] = useState(false);
-  // Read once: logging out removes the cookie while this page is still open
-  const [id] = useState(() => Cookies.get("id"));
+  // Logging out removes the cookie while this page is still open
+  const id = Cookies.get("id");
 
-  const history = useApi("/transaction/history?page=1&limit=4&");
-  const dashboard = useApi(`/dashboard/${id}`);
-  const { reload: reloadHistory } = history;
-  const { reload: reloadDashboard } = dashboard;
-
-  useEffect(() => {
-    const loadProfile = () => dispatch(authActions.userThunk(id));
-    // Paying for a top up happens in another tab: show the new balance when the user comes back
-    const refresh = () => {
-      loadProfile();
-      reloadHistory();
-      reloadDashboard();
-    };
-    loadProfile();
-    window.addEventListener("focus", refresh);
-    return () => window.removeEventListener("focus", refresh);
-  }, [dispatch, id, reloadHistory, reloadDashboard]);
+  // A new balance means that there is a new transaction to show
+  const history = useApi("/transaction/history?page=1&limit=4&", profile.balance);
+  const dashboard = useApi(id ? `/dashboard/${id}` : null, profile.balance);
 
   return (
     <AppLayout title="Dashboard">

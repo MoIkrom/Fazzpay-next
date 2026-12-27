@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Cookies from "js-cookie";
 import { toast } from "react-toastify";
@@ -19,10 +19,6 @@ function PersonalInformation() {
   // The names being edited, or null while the page is read-only
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    dispatch(authActions.userThunk(Cookies.get("id")));
-  }, [dispatch]);
 
   const startEdit = () => setDraft({ firstName: profile.firstname || "", lastName: profile.lastname || "" });
 

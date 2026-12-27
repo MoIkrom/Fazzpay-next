@@ -14,22 +14,30 @@ function TransferFailed() {
   const balance = useSelector((state) => state.auth.profile.balance);
   const reason = useSelector((state) => state.auth.error);
 
-  if (!transfer.receiverId) return <NoTransfer />;
+  const refused = transfer.result === "refused";
+  // Going back can lead here after another transfer was started or sent
+  if (!refused && transfer.result !== "unanswered") return <NoTransfer />;
+
+  const title = refused ? "Transfer Failed" : "Transfer Not Confirmed";
 
   return (
-    <AppLayout title="Transfer Failed">
+    <AppLayout title={title}>
       <Card fill>
         <div className={`${styles.result} ${styles.failed}`}>
-          <i className="fa-solid fa-circle-xmark" aria-hidden="true" />
-          <h1>Transfer Failed</h1>
-          <p>{reason || "We can’t transfer your money at the moment. Check your internet connection and your transaction history, then try again."}</p>
+          <i className={`fa-solid ${refused ? "fa-circle-xmark" : "fa-circle-question"}`} aria-hidden="true" />
+          <h1>{title}</h1>
+          <p>
+            {refused
+              ? reason
+              : "We got no answer, so we don’t know yet if your money was sent. Press Try again to find out: you won’t pay twice. Don’t enter this transfer again yourself, because that would be a new payment."}
+          </p>
         </div>
         <TransferSummary balanceLeft={balance} />
         <div className={styles.actions}>
           <Link href="/history" className={buttonClass("soft")}>
             Transaction history
           </Link>
-          <Link href="/transfer/confirmation" className={buttonClass("primary")}>
+          <Link href="/transfer/confirmation" replace className={buttonClass("primary")}>
             Try again
           </Link>
         </div>

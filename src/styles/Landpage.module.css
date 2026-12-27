@@ -52,6 +52,7 @@
 
 .signup:hover {
   background: var(--color-soft);
+  color: var(--color-primary);
 }
 
 .hero {
@@ -266,6 +267,7 @@
 }
 
 .legal a:hover {
+  color: #fff;
   text-decoration: underline;
 }
 
@@ -293,6 +295,7 @@
 
   .signup:hover {
     background: var(--color-primary-hover);
+    color: #fff;
   }
 
   .hero {

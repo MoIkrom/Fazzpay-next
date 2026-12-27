@@ -27,6 +27,7 @@
 
 .primary:hover:not(:disabled) {
   background: var(--color-primary-hover);
+  color: #fff;
 }
 
 .soft {
@@ -36,6 +37,7 @@
 
 .soft:hover:not(:disabled) {
   background: var(--color-border);
+  color: var(--color-primary);
 }
 
 .danger {
@@ -45,6 +47,7 @@
 
 .danger:hover:not(:disabled) {
   background: #a92f40;
+  color: #fff;
 }
 
 /* For use on the navy surfaces */

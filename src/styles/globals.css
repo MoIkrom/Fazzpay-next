@@ -18,6 +18,7 @@
   --page-width: 1200px;
   --bs-primary: var(--color-primary);
   --bs-primary-rgb: 23, 43, 77;
+  --bs-link-hover-color: var(--color-primary-hover);
   --toastify-font-family: "Nunito Sans", sans-serif;
   --toastify-color-success: var(--color-success);
   --toastify-color-error: var(--color-danger);

@@ -51,6 +51,8 @@ function Login() {
         const { id, token, pin } = res.data.data;
         Cookies.set("id", id);
         Cookies.set("token", token);
+        // Don't show the account that was used before
+        dispatch(authActions.forgetAccount());
         dispatch(authActions.userThunk(id));
         toast.success("Success Login");
         // New accounts have to create a PIN first

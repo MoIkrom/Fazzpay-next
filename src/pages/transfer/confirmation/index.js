@@ -20,6 +20,8 @@ function Confirmation() {
   const dispatch = useDispatch();
   const transfer = useSelector((state) => state.auth.transactions);
   const balance = useSelector((state) => state.auth.profile.balance);
+  // How an earlier attempt to send this transfer went, if there was one
+  const [earlier] = useState(transfer.result);
 
   const [showModal, setShowModal] = useState(false);
   const [pin, setPin] = useState("");
@@ -55,20 +57,21 @@ function Confirmation() {
     }
     dispatch(
       authActions.transactionsSubmitThunk(
-        { receiverId: transfer.receiverId, amount: transfer.amount, notes: transfer.notes },
+        { id: transfer.id, receiverId: transfer.receiverId, amount: transfer.amount, notes: transfer.notes },
         () => router.replace("/transfer/confirmation/success"),
         () => router.replace("/transfer/confirmation/failed")
       )
     );
   };
 
-  if (!transfer.receiverId) return <NoTransfer />;
+  if (!transfer.receiverId || earlier === "sent") return <NoTransfer />;
 
   return (
     <AppLayout title="Transfer Confirmation">
       <h1 className="visually-hidden">Transfer Confirmation</h1>
       <Card fill>
-        <TransferSummary balanceLeft={balance - transfer.amount} />
+        {/* Without an answer, the amount may already be taken off the balance */}
+        <TransferSummary balanceLeft={earlier === "unanswered" ? undefined : balance - transfer.amount} />
         <div className={styles.actions}>
           <Button onClick={openModal}>Continue</Button>
         </div>

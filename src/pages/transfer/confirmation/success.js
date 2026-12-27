@@ -14,14 +14,14 @@ function TransferSuccess() {
   const router = useRouter();
   const dispatch = useDispatch();
   const transfer = useSelector((state) => state.auth.transactions);
-  const balance = useSelector((state) => state.auth.profile.balance);
 
   const backToHome = async () => {
     await router.push("/home");
     dispatch(authActions.transactionsDeleteThunk());
   };
 
-  if (!transfer.receiverId) return <NoTransfer />;
+  // Going back can lead here while another transfer waits to be sent: that one gets no receipt
+  if (transfer.result !== "sent") return <NoTransfer />;
 
   return (
     <AppLayout title="Transfer Success">
@@ -30,7 +30,7 @@ function TransferSuccess() {
           <i className="fa-solid fa-circle-check" aria-hidden="true" />
           <h1>Transfer Success</h1>
         </div>
-        <TransferSummary balanceLeft={balance - transfer.amount} />
+        <TransferSummary balanceLeft={transfer.balanceLeft} date={transfer.date} />
         <div className={styles.actions}>
           <Button variant="soft" icon="fa-solid fa-download" onClick={() => window.print()}>
             Download

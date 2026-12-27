@@ -57,13 +57,15 @@ $ npm install
 
 ### 3. Configure .env file
 
-The app needs the backend from the folder `Fazzpay-backend`, next to this one. Start it first (see its README).
+The app needs the backend from the folder `Fazzpay-backend`, next to this one. Start it first (see its README), or use one that is already online.
 
 Configure .env file by create file named .env inside project folder and add this line to the file, with the address of the backend:
 
 ```
 NEXT_PUBLIC_BACKEND_URL = http://localhost:4000
 ```
+
+After changing this file, stop the app and run it again.
 
 ### 4. Run projects
 
@@ -82,6 +84,10 @@ You may also see any lint errors in the console.
 ## Deployment
 
 [Vercel deploy link](https://fazzpay-nextjs.vercel.app/)
+
+The website uses the backend on https://fazzpay-backend.vercel.app. For another one, set `NEXT_PUBLIC_BACKEND_URL` in the settings of the host and deploy again. The backend only works with websites that are listed in its own setting `FRONTEND_URL`.
+
+When both have changed, publish the backend first.
 
 ## Screenshots App
 

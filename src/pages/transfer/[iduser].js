@@ -10,6 +10,7 @@ import Field, { Form } from "../../components/ui/Field";
 import StatusMessage from "../../components/ui/StatusMessage";
 import ProfileTransfer from "../../components/card_profile_transfer/ProfileTransfer";
 import authActions from "../../redux/actions/auth";
+import newId from "../../utils/newId";
 import useApi from "../../utils/useApi";
 import { rupiah, toDigits } from "../../utils/format";
 import css from "../../styles/TransferDetail.module.css";
@@ -32,7 +33,8 @@ function TransferID() {
     event.preventDefault();
     if (!amount) return toast.error("Please enter the amount you want to transfer");
     if (overBalance) return toast.error("The amount is more than your balance");
-    dispatch(authActions.transactionsThunk({ receiverId: iduser, amount, notes }, () => router.push("/transfer/confirmation")));
+    // The backend sends the money only once per id, however often this transfer is submitted
+    dispatch(authActions.transactionsThunk({ id: newId(), receiverId: iduser, amount, notes }, () => router.push("/transfer/confirmation")));
   };
 
   return (

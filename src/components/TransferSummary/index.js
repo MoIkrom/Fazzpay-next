@@ -7,16 +7,17 @@ import useApi from "../../utils/useApi";
 import { formatDateTime, rupiah } from "../../utils/format";
 import styles from "./TransferSummary.module.css";
 
-// Receiver and details of the transfer in progress, for the confirmation, success and failed pages
-function TransferSummary({ balanceLeft }) {
+// Receiver and details of the transfer in progress, for the confirmation, success and failed pages.
+// Leave out `balanceLeft` when nobody knows it.
+function TransferSummary({ balanceLeft, date }) {
   const transfer = useSelector((state) => state.auth.transactions);
   const receiver = useApi(`/user/profile/${transfer.receiverId}`);
-  const [date] = useState(() => new Date());
+  const [now] = useState(() => new Date());
 
   const details = [
     ["Amount", rupiah(transfer.amount)],
-    ["Balance Left", rupiah(balanceLeft)],
-    ["Date & Time", formatDateTime(date)],
+    ...(balanceLeft === undefined ? [] : [["Balance Left", rupiah(balanceLeft)]]),
+    ["Date & Time", formatDateTime(date ? new Date(date) : now)],
     ["Notes", transfer.notes || "-"],
   ];
 

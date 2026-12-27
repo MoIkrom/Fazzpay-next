@@ -28,18 +28,6 @@
   outline: 3px solid rgba(84, 121, 189, 0.55);
 }
 
-.photo_actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 18px;
-}
-
-.photo_actions button {
-  min-height: 44px;
-}
-
 .name {
   margin-top: 14px;
   overflow-wrap: anywhere;

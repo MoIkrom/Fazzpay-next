@@ -1,4 +1,5 @@
 import { ActionType } from "redux-promise-middleware";
+import Cookies from "js-cookie";
 import { login, logout, getUserId, transactions } from "../../utils/axios";
 import { ACTION_STRING } from "./actionStrings";
 
@@ -84,6 +85,8 @@ const userThunk = (getId) => {
     try {
       dispacth(profilePending());
       const result = await getUserId(getId);
+      // Logged out in the meantime: don't bring the account data back
+      if (Cookies.get("id") !== getId) return;
       dispacth(profileFulfilled(result.data));
       if (typeof router === "function") router();
     } catch (error) {
@@ -118,13 +121,18 @@ const trasactionSubmitFulfilled = (data) => ({
 });
 
 const transactionsSubmitThunk = (body, router, cbError) => {
-  return async (dispacth) => {
+  return async (dispacth, getState) => {
+    // People can go back and start another transfer meanwhile, which must not get the result of this one
+    const isCurrent = () => getState().auth.transactions.id === body.id;
+    if (!isCurrent()) return;
     try {
       dispacth(transactionSubmitPending());
       const result = await transactions(body);
+      if (!isCurrent()) return;
       dispacth(trasactionSubmitFulfilled(result.data));
       if (typeof router === "function") router();
     } catch (error) {
+      if (!isCurrent()) return;
       dispacth(trasactionSubmitRejected(error));
       if (typeof router === "function") cbError();
     }
